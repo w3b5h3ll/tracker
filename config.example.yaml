@@ -1,0 +1,100 @@
+database:
+  path: data/tracker.sqlite3
+
+summary:
+  enabled: false
+  provider: deepseek
+  model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+  base_url: https://api.deepseek.com
+  api_key_env: DEEPSEEK_API_KEY
+  max_input_chars: 12000
+  version: v3
+
+notifications:
+  console:
+    enabled: true
+  telegram:
+    enabled: false
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+
+web:
+  host: 127.0.0.1
+  port: 8765
+  polling_interval_seconds: 1800
+
+sources:
+  - id: diy-blog
+    name: 示例博客
+    type: rss
+    url: https://example.com/feed.xml
+    max_items: 8
+    fetch_full_content: true
+    tags: [blog]
+
+  - id: bilibili-demo
+    name: 示例 B 站动态
+    type: rss
+    url: https://rsshub.app/bilibili/user/dynamic/123456
+    max_items: 8
+    fetch_full_content: false
+    tags: [bilibili]
+
+  # 需要 APIFY_TOKEN。actor_id 和 input 按 Apify Store 对应 Actor 文档填写。
+  - id: apify-instagram-demo
+    name: 示例 Instagram
+    type: apify_actor
+    enabled: false
+    actor_id: apify/instagram-scraper
+    input:
+      directUrls:
+        - https://www.instagram.com/instagram/
+      resultsLimit: 5
+    max_items: 8
+    tags: [instagram]
+
+  # X/Twitter 推荐优先用 Apify 或官方 X API。不同 Actor 的 input 字段可能不同，
+  # 请按对应 Actor 文档调整。
+  - id: x-rsshub-demo
+    name: 示例 X 用户 RSSHub
+    type: rss
+    enabled: false
+    url: https://rsshub.app/twitter/user/_RSSHub/readable=1&includeRts=0
+    max_items: 8
+    fetch_full_content: false
+    tags: [x, twitter]
+
+  - id: apify-x-demo
+    name: 示例 X 用户 Apify
+    type: apify_actor
+    enabled: false
+    actor_id: get-leads/all-in-one-x-scraper
+    input:
+      startUrls:
+        - https://x.com/XDevelopers
+      maxItems: 8
+    max_items: 8
+    tags: [x, twitter]
+
+  # 推荐：twitterapi.io，适合持续追踪 X 用户或关键词搜索。
+  # 需要在 .env 中设置 TWITTERAPI_IO_KEY。
+  - id: twitterapi-x-user-demo
+    name: 示例 X 用户 twitterapi.io
+    type: twitterapi_user
+    enabled: false
+    username: XDevelopers
+    include_replies: false
+    max_items: 8
+    summary_mode: batch
+    fetch_full_content: false
+    tags: [x, twitter]
+
+  - id: twitterapi-x-search-demo
+    name: 示例 X 搜索 twitterapi.io
+    type: twitterapi_search
+    enabled: false
+    query: "from:XDevelopers AI"
+    query_type: Latest
+    max_items: 8
+    fetch_full_content: false
+    tags: [x, twitter, search]

@@ -1,0 +1,91 @@
+# Creator Tracker
+
+一个纯代码的博主/社交媒体追踪工作流，使用 Prefect 编排，支持 RSS/RSSHub、Apify Actor、SQLite 去重、OpenAI 摘要和 Telegram 推送。
+
+## 快速开始
+
+```bash
+python -m venv .venv
+cp .env.example .env
+cp config.example.yaml config.yaml
+./run.sh
+```
+
+如果在受限环境里运行，建议把 Prefect 的本地目录放到项目内：
+
+```bash
+export PREFECT_HOME="$PWD/.prefect"
+export PREFECT_MEMO_STORE_PATH="$PREFECT_HOME/memo_store.toml"
+export PREFECT_SERVER_ANALYTICS_ENABLED=false
+```
+
+之后日常运行只需要：
+
+```bash
+./run.sh
+```
+
+或者：
+
+```bash
+make run
+```
+
+## Web 服务
+
+启动持续运行的 Web 服务：
+
+```bash
+./run-web.sh
+```
+
+或者：
+
+```bash
+make web
+```
+
+默认访问地址：
+
+```text
+http://127.0.0.1:8765
+```
+
+Web 服务会按 `config.yaml` 里的 `web.polling_interval_seconds` 周期自动抓取，也可以在页面里手动触发。
+
+## 配置
+
+编辑 `config.yaml` 添加要追踪的信息源：
+
+- `rss`: 普通 RSS 或 RSSHub 地址。
+- `apify_actor`: Apify Store 里的 Actor，比如 Instagram/TikTok/X scraper。
+
+环境变量放在 `.env` 或 shell 中：
+
+- `DEEPSEEK_API_KEY`: 可选，启用 DeepSeek AI 摘要。
+- `DEEPSEEK_MODEL`: 可选，默认 `deepseek-v4-flash`。`deepseek-chat` 和 `deepseek-reasoner` 会在 2026-07-24 弃用。
+- `APIFY_TOKEN`: 可选，启用 Apify Actor。
+- `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`: 可选，启用 Telegram 推送。
+
+## 定时运行
+
+本地调试可以直接运行：
+
+```bash
+creator-tracker --config config.yaml
+```
+
+用 Prefect 管理定时任务：
+
+```bash
+prefect server start
+prefect worker start --pool default-process-pool
+prefect deploy src/creator_tracker/flow.py:creator_tracker_flow \
+  --name creator-tracker-30min \
+  --pool default-process-pool \
+  --cron "*/30 * * * *"
+```
+
+## 数据
+
+默认 SQLite 数据库在 `data/tracker.sqlite3`。去重依据是 source id、URL、发布时间和内容 hash。

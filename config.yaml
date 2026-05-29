@@ -1,0 +1,49 @@
+database:
+  path: data/tracker.sqlite3
+summary:
+  enabled: true
+  provider: deepseek
+  model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+  base_url: https://api.deepseek.com
+  api_key_env: DEEPSEEK_API_KEY
+  max_input_chars: 12000
+  version: v3
+notifications:
+  console:
+    enabled: true
+  telegram:
+    enabled: false
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+web:
+  host: 127.0.0.1
+  port: 8765
+  polling_interval_seconds: 1800
+sources:
+- id: ruanyifeng-blog
+  name: 阮一峰
+  type: rss
+  tags:
+  - blog
+  - tech
+  url: https://www.ruanyifeng.com/blog/atom.xml
+- id: leavesongs-blog
+  name: 离别歌
+  type: rss
+  tags:
+  - blog
+  - tech
+  url: https://www.leavesongs.com/feed
+- id: evilcos
+  name: 余弦
+  type: twitterapi_user
+  enabled: true
+  username: evilcos
+  include_replies: false
+  max_items: 8
+  summary_mode: batch
+  fetch_full_content: false
+  tags:
+  - x
+  - twitter
+  - security
