@@ -5,10 +5,16 @@
 ## 快速开始
 
 ```bash
-python -m venv .venv
-cp .env.example .env
-cp config.example.yaml config.yaml
+./init.sh
 ./run.sh
+```
+
+服务器首次部署：
+
+```bash
+git clone git@github.com:w3b5h3ll/tracker.git
+cd tracker
+./init.sh
 ```
 
 如果在受限环境里运行，建议把 Prefect 的本地目录放到项目内：
