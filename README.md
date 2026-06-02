@@ -93,6 +93,13 @@ Web 服务会按 `config.yaml` 里的 `web.polling_interval_seconds` 周期自�
 - `APIFY_TOKEN`: 可选，启用 Apify Actor。
 - `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`: 可选，启用 Telegram 推送。
 
+## Token 成本控制
+
+- `summary.max_input_chars`: 每次 AI 摘要最多发送的正文字符数，默认 `6000`。
+- `summary.max_output_tokens`: 每次 AI 摘要最多输出 token 数，默认 `700`。
+- `source.fetch_full_content`: RSS 是否抓取全文。长文博客可设为 `false`，只用 feed 摘要，能明显降低 token 消耗。
+- 不要频繁修改 `summary.version`，版本变化会让已缓存摘要重新生成。
+
 ## 定时运行
 
 本地调试可以直接运行：

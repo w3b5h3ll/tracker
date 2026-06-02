@@ -23,7 +23,10 @@ def generate_ai_summary(item: TrackedItem, config: SummaryConfig) -> str:
     from openai import OpenAI
 
     client = OpenAI(api_key=api_key, base_url=config.base_url)
-    text = item.content[: config.max_input_chars]
+    text = item.content.strip()[: config.max_input_chars]
+    if not text:
+        return ""
+
     response = client.chat.completions.create(
         model=config.model,
         messages=[
@@ -61,6 +64,7 @@ def generate_ai_summary(item: TrackedItem, config: SummaryConfig) -> str:
             },
         ],
         temperature=0.2,
+        max_tokens=config.max_output_tokens,
     )
     summary = response.choices[0].message.content or ""
     return summary.strip()

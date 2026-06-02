@@ -6,7 +6,8 @@ summary:
   model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
   base_url: https://api.deepseek.com
   api_key_env: DEEPSEEK_API_KEY
-  max_input_chars: 12000
+  max_input_chars: 6000
+  max_output_tokens: 700
   version: v3
 notifications:
   console:
@@ -27,6 +28,7 @@ sources:
   - blog
   - tech
   url: https://www.ruanyifeng.com/blog/atom.xml
+  fetch_full_content: false
 - id: leavesongs-blog
   name: 离别歌
   type: rss

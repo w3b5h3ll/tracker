@@ -22,7 +22,8 @@ class SummaryConfig(BaseModel):
     model: str = "deepseek-v4-flash"
     base_url: str | None = None
     api_key_env: str = "OPENAI_API_KEY"
-    max_input_chars: int = 12000
+    max_input_chars: int = 6000
+    max_output_tokens: int = 700
     version: str = "v3"
 
 
