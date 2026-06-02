@@ -33,7 +33,7 @@ make run
 
 ## Web 服务
 
-启动持续运行的 Web 服务：
+前台启动 Web 服务：
 
 ```bash
 ./run-web.sh
@@ -44,6 +44,26 @@ make run
 ```bash
 make web
 ```
+
+后台服务管理：
+
+```bash
+./run-web.sh start
+./run-web.sh status
+./run-web.sh restart
+./run-web.sh stop
+```
+
+也可以使用 Makefile：
+
+```bash
+make web-start
+make web-status
+make web-restart
+make web-stop
+```
+
+后台启动的日志默认写入 `logs/web.log`，进程号记录在 `.creator-tracker-web.pid`。
 
 默认访问地址：
 
