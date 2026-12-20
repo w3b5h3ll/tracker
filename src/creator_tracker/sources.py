@@ -19,9 +19,9 @@ def fetch_source(source: SourceConfig) -> list[TrackedItem]:
         return fetch_rss(source)
     if source.type == "apify_actor":
         return fetch_apify_actor(source)
-    if source.type == "twitterapi_user":
+    if source.type in {"twitterapi_user", "blipbird_user"}:
         return fetch_twitterapi_user(source)
-    if source.type == "twitterapi_search":
+    if source.type in {"twitterapi_search", "blipbird_search"}:
         return fetch_twitterapi_search(source)
     raise ValueError(f"Unsupported source type: {source.type}")
 
@@ -81,7 +81,7 @@ def fetch_apify_actor(source: SourceConfig) -> list[TrackedItem]:
 
 def fetch_twitterapi_user(source: SourceConfig) -> list[TrackedItem]:
     if not source.username and not source.user_id:
-        raise ValueError(f"TwitterAPI.io source {source.id} requires username or user_id")
+        raise ValueError(f"X source {source.id} requires username or user_id")
 
     params: dict[str, Any] = {
         "includeReplies": str(source.include_replies).lower(),
@@ -104,7 +104,7 @@ def fetch_twitterapi_user(source: SourceConfig) -> list[TrackedItem]:
 
 def fetch_twitterapi_search(source: SourceConfig) -> list[TrackedItem]:
     if not source.query:
-        raise ValueError(f"TwitterAPI.io search source {source.id} requires query")
+        raise ValueError(f"X search source {source.id} requires query")
 
     data = _twitterapi_get(
         source,
@@ -119,12 +119,18 @@ def fetch_twitterapi_search(source: SourceConfig) -> list[TrackedItem]:
 
 
 def _twitterapi_get(source: SourceConfig, path: str, params: dict[str, Any]) -> dict[str, Any]:
-    api_key = os.getenv(source.api_key_env)
+    blipbird = source.type in {"blipbird_user", "blipbird_search"}
+    host = "api.blipbird.com" if blipbird else "api.twitterapi.io"
+    key_env = "BLIPBIRD_API_KEY" if blipbird else source.api_key_env
+    if not blipbird and key_env == "BLIPBIRD_API_KEY":
+        raise ValueError("Use a blipbird_user or blipbird_search source for BLIPBIRD_API_KEY")
+    api_key = os.getenv(key_env, "").strip()
     if not api_key:
-        raise ValueError(f"TwitterAPI.io source {source.id} requires {source.api_key_env}")
+        raise ValueError(f"X source {source.id} requires {key_env}")
 
     response = httpx.get(
-        f"https://api.twitterapi.io{path}",
+        f"https://{host}{path}",
+        follow_redirects=False,
         headers={"x-api-key": api_key},
         params=params,
         timeout=30,
@@ -132,7 +138,7 @@ def _twitterapi_get(source: SourceConfig, path: str, params: dict[str, Any]) -> 
     response.raise_for_status()
     data = response.json()
     if data.get("status") == "error":
-        raise ValueError(data.get("message") or f"TwitterAPI.io source {source.id} failed")
+        raise ValueError(data.get("message") or f"X source {source.id} failed")
     return data
 
 
