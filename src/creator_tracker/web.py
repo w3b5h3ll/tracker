@@ -784,6 +784,8 @@ INDEX_HTML = """<!doctype html>
             <label for="sourceType">Type</label>
             <select id="sourceType" name="type">
               <option value="rss">rss</option>
+              <option value="blipbird_user">blipbird_user</option>
+              <option value="blipbird_search">blipbird_search</option>
               <option value="twitterapi_user">twitterapi_user</option>
               <option value="twitterapi_search">twitterapi_search</option>
               <option value="apify_actor">apify_actor</option>

@@ -51,7 +51,7 @@ class WebConfig(BaseModel):
 class SourceConfig(BaseModel):
     id: str
     name: str
-    type: Literal["rss", "apify_actor", "twitterapi_user", "twitterapi_search"]
+    type: Literal["rss", "apify_actor", "twitterapi_user", "twitterapi_search", "blipbird_user", "blipbird_search"]
     enabled: bool = True
     tags: list[str] = Field(default_factory=list)
     url: str | None = None

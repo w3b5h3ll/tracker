@@ -86,10 +86,15 @@ Web 服务会按 `config.yaml` 里的 `web.polling_interval_seconds` 周期自�
 - `rss`: 普通 RSS 或 RSSHub 地址。
 - `apify_actor`: Apify Store 里的 Actor，比如 Instagram/TikTok/X scraper。
 
+- `blipbird_user` 和 `blipbird_search` 分别抓取 X 用户动态和搜索结果。[TwitterAPI.io](https://twitterapi.io/) 已停服。迁移时保留原有 `id`、`username` 或 `query`，只把对应的 `twitterapi_user` 或 `twitterapi_search` 改为新的类型。
+
+每次轮询或手动刷新只读第一页，按返回条数计费。`max_items` 是本地截断，去重和批量摘要不会降低本次读取费用。停用对应信息源即可停止请求。
+
 环境变量放在 `.env` 或 shell 中：
 
 - `DEEPSEEK_API_KEY`: 可选，启用 DeepSeek AI 摘要。
 - `DEEPSEEK_MODEL`: 可选，默认 `deepseek-v4-flash`。`deepseek-chat` 和 `deepseek-reasoner` 会在 2026-07-24 弃用。
+- `BLIPBIRD_API_KEY`：仅供上述两种新类型使用，不复用旧来源的 `api_key_env`。
 - `APIFY_TOKEN`: 可选，启用 Apify Actor。
 - `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`: 可选，启用 Telegram 推送。
 
